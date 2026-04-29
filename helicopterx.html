@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HelicopterX</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial;
+        background: linear-gradient(to top, #0f2027, #203a43, #2c5364);
+        color: white;
+        text-align: center;
+    }
+
+    h1 {
+        margin-top: 20px;
+    }
+
+    #gameArea {
+        height: 300px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    #helicopter {
+        position: absolute;
+        left: 50%;
+        top: 80%;
+        transform: translate(-50%, -50%);
+        font-size: 40px;
+        transition: top 0.1s linear;
+    }
+
+    #multiplier {
+        font-size: 50px;
+        margin-top: 20px;
+        color: #00ffcc;
+    }
+
+    #controls {
+        margin-top: 20px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 5px;
+        margin: 5px;
+        cursor: pointer;
+    }
+
+    #betBtn {
+        background: green;
+        color: white;
+    }
+
+    #cashBtn {
+        background: orange;
+        color: white;
+    }
+
+    #history {
+        margin-top: 20px;
+    }
+
+    .danger {
+        background: linear-gradient(to top, #ff0000, #330000);
+    }
+</style>
+</head>
+<body>
+
+<h1>🚁 HelicopterX</h1>
+
+<div id="gameArea">
+    <div id="helicopter">🚁</div>
+</div>
+
+<div id="multiplier">1.00x</div>
+
+<div id="controls">
+    <input type="number" id="bet" placeholder="Enter Bet ₹" />
+    <button id="betBtn" onclick="startGame()">Start</button>
+    <button id="cashBtn" onclick="cashOut()">Cash Out</button>
+</div>
+
+<div id="result"></div>
+
+<div id="history">
+    <h3>Crash History</h3>
+    <div id="historyList"></div>
+</div>
+
+<script>
+let multiplier = 1;
+let crashPoint = 0;
+let interval;
+let playing = false;
+let cashedOut = false;
+let history = [];
+
+function startGame() {
+    if (playing) return;
+
+    multiplier = 1;
+    cashedOut = false;
+    playing = true;
+
+    crashPoint = (Math.random() * 8 + 1.2).toFixed(2);
+
+    document.getElementById("result").innerText = "";
+    document.getElementById("gameArea").classList.remove("danger");
+
+    let heli = document.getElementById("helicopter");
+    let height = 80;
+
+    interval = setInterval(() => {
+        multiplier += 0.05;
+
+        document.getElementById("multiplier").innerText =
+            multiplier.toFixed(2) + "x";
+
+        height -= 0.5;
+        heli.style.top = height + "%";
+
+        // Danger mode
+        if (multiplier > crashPoint * 0.7) {
+            document.getElementById("gameArea").classList.add("danger");
+        }
+
+        if (multiplier >= crashPoint) {
+            crash();
+        }
+
+    }, 100);
+}
+
+function cashOut() {
+    if (!playing || cashedOut) return;
+
+    cashedOut = true;
+    playing = false;
+    clearInterval(interval);
+
+    let bet = document.getElementById("bet").value || 0;
+    let win = (bet * multiplier).toFixed(2);
+
+    document.getElementById("result").innerText =
+        "✅ Cashed Out at " + multiplier.toFixed(2) + "x | Won ₹" + win;
+
+    addHistory(multiplier.toFixed(2));
+}
+
+function crash() {
+    clearInterval(interval);
+    playing = false;
+
+    document.getElementById("helicopter").innerText = "💥";
+
+    if (!cashedOut) {
+        document.getElementById("result").innerText =
+            "❌ Crashed at " + crashPoint + "x | You Lost!";
+    }
+
+    addHistory(crashPoint);
+}
+
+function addHistory(value) {
+    history.unshift(value);
+    if (history.length > 5) history.pop();
+
+    document.getElementById("historyList").innerText =
+        history.map(v => v + "x").join(" | ");
+}
+</script>
+
+</body>
+</html>
